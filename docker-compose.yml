@@ -1,0 +1,19 @@
+services:
+  kmh-halloffame:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Biarkan "/api" agar request lewat proxy nginx container ini.
+        VITE_API_BASE_URL: /api
+        # Set "/hall-of-fame/" bila disajikan di subpath domain utama
+        # (di belakang reverse proxy).
+        VITE_BASE_PATH: /hall-of-fame/
+    container_name: KMHHallOfFame-FE
+    ports:
+      - "127.0.0.1:8020:80"
+    environment:
+      # Tujuan proxy /api — ganti ke http://kmh-backend:8010 bila satu network
+      # dengan container backend, atau biarkan ke backend produksi.
+      API_PROXY_TARGET: https://kmh.leviathanbolu.my.id
+    restart: unless-stopped
