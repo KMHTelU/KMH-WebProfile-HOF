@@ -53,7 +53,7 @@ export function Hud() {
         <div className="hud-hint">
           {isTouch
             ? "Joystick kiri: berjalan · geser kanan: melihat · ketuk tombol: berinteraksi"
-            : "WASD to explore · Mouse to look · Aim & click to interact"}
+            : "WASD to explore · Mouse to look · Click to interact · Space to jump"}
         </div>
       )}
 

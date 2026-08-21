@@ -42,7 +42,7 @@ export function IntroOverlay() {
         <p className="intro-controls">
           {isTouch
             ? "Joystick kiri untuk berjalan · geser kanan untuk melihat · ketuk untuk berinteraksi"
-            : "WASD to explore · Mouse to look · Click to interact"}
+            : "WASD to explore · Mouse to look · Click to interact · Space to jump"}
         </p>
 
         {isDemoData && <p className="demo-badge">{DEMO_DISCLAIMER}</p>}

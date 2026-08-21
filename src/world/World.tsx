@@ -12,6 +12,7 @@ import { Lighting } from "./Lighting";
 import { Particles } from "./Particles";
 import { Effects } from "./Effects";
 import { AdaptiveQuality } from "./AdaptiveQuality";
+import { Confetti } from "./Confetti";
 import { PlayerController } from "../systems/PlayerController";
 
 /**
@@ -40,6 +41,7 @@ export function World() {
 
         <FutureZone />
         <Particles />
+        <Confetti />
         <Effects />
       </Suspense>
 

@@ -10,6 +10,17 @@ import { playInteract } from "../audio/audio";
 
 const WALK_SPEED = 4.2;
 const SPRINT_MULTIPLIER = 1.8;
+const JUMP_SPEED = 4.6;
+const GRAVITY = 13;
+
+/** Abaikan input game saat pengguna sedang mengetik di kolom teks. */
+function isTypingTarget(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  return (
+    !!el &&
+    (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)
+  );
+}
 
 function insideWalkable(x: number, z: number): boolean {
   return WALK_RECTS.some((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
@@ -19,6 +30,7 @@ export function PlayerController() {
   const { camera, gl } = useThree();
   const keys = useRef<Record<string, boolean>>({});
   const velocity = useRef(new THREE.Vector3());
+  const verticalVelocity = useRef(0);
   const yawPitch = useRef({ yaw: SPAWN.yaw, pitch: 0 });
   const moved = useRef(false);
 
@@ -53,6 +65,7 @@ export function PlayerController() {
   // Keyboard
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target)) return; // jangan bergerak saat mengetik di search dsb.
       keys.current[e.code] = true;
       const s = useAppStore.getState();
       if (e.code === "KeyE" && s.mode === "explore" && s.activeInteractableId) {
@@ -172,6 +185,22 @@ export function PlayerController() {
       if (insideWalkable(nx, camera.position.z)) camera.position.x = nx;
       const nz = camera.position.z + velocity.current.z * dt;
       if (insideWalkable(camera.position.x, nz)) camera.position.z = nz;
+    }
+
+    // ── Lompatan kecil (Space) + gravitasi ──
+    const grounded = camera.position.y <= EYE_HEIGHT + 0.001;
+    if (keys.current.Space && grounded) {
+      verticalVelocity.current = JUMP_SPEED;
+      s.hideHint();
+    }
+    if (!grounded || verticalVelocity.current > 0) {
+      verticalVelocity.current -= GRAVITY * dt;
+      camera.position.y += verticalVelocity.current * dt;
+      if (camera.position.y <= EYE_HEIGHT) {
+        camera.position.y = EYE_HEIGHT;
+        verticalVelocity.current = 0;
+      }
+    } else {
       camera.position.y = EYE_HEIGHT;
     }
 
